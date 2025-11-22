@@ -8,14 +8,37 @@
 import SwiftUI
 
 struct ContentView: View {
+    @State private var currentWord = ""
+    @State private var usedWords = [String]()
+    @State private var rootWord = ""
+    
     var body: some View {
-        VStack {
-            Image(systemName: "globe")
-                .imageScale(.large)
-                .foregroundStyle(.tint)
-            Text("Hello, world!")
+        NavigationView {
+            List {
+                Section {
+                    TextField("Enter your word", text: $currentWord)
+                        .autocapitalization(.none)
+                }
+                
+                Section {
+                    ForEach(usedWords, id: \.self) { usedWord in
+                        Text(usedWord)
+                    }
+                }
+            }
+            .navigationTitle(rootWord)
+            .onSubmit(addWord)
         }
-        .padding()
+    }
+    
+    func addWord() {
+        let text = currentWord.lowercased().trimmingCharacters(in: .whitespacesAndNewlines)
+        guard text.count > 0 else { return }
+        
+        withAnimation {
+            usedWords.insert(text, at: 0)
+            currentWord = ""
+        }
     }
 }
 
